@@ -1,7 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import { Map, Utensils, Luggage, Repeat, Accessibility, Bell, Navigation, Globe, Search, ChevronRight } from 'lucide-react'
-import { useTranslation } from '../hooks/useTranslation'
-import PageHeader from '../components/layout/PageHeader'
 
 const features = [
   { title: 'Station Map', desc: 'Navigate the station with 2D/3D maps', icon: Map, path: '/station-map', color: 'bg-blue-50 text-blue-600' },
@@ -16,7 +14,6 @@ const features = [
 
 export default function ExplorePage() {
   const navigate = useNavigate()
-  const { t } = useTranslation()
 
   return (
     <div className="min-h-screen bg-gray-50">

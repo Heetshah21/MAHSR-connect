@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronLeft, Navigation, Eye, Accessibility, MapPin, Coffee, Bath, Elevator, Info, ArrowUp, ChevronRight } from 'lucide-react'
+import { ChevronLeft, Navigation, Accessibility, Info, ArrowUp, ChevronRight } from 'lucide-react'
 import { stations } from '../data/stations'
 import { useTranslation } from '../hooks/useTranslation'
 

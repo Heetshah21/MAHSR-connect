@@ -13,7 +13,7 @@ const COLORS = ['Black', 'Blue', 'Red', 'Brown', 'Gray', 'Green', 'Other']
 export default function LuggagePage() {
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { luggageItems, addLuggageItem, removeLuggageItem, userProfile } = useAppStore()
+  const { luggageItems, addLuggageItem, userProfile } = useAppStore()
 
   const [activeTab, setActiveTab] = useState<'my' | 'register' | 'scan'>('my')
   const [showRecovery, setShowRecovery] = useState<LuggageItem | null>(null)
@@ -36,7 +36,7 @@ export default function LuggagePage() {
       color: form.color,
       description: form.description,
       ownerName: form.ownerName,
-      contactMethod: form.contactMethod,
+      contactMethod: form.contactMethod.toLowerCase() as LuggageItem['contactMethod'],
       contactInfo: form.contactInfo,
       shareLimited: form.shareLimited,
       qrCode: `MAHSR-LUGGAGE-${Date.now().toString(36).toUpperCase()}`,
@@ -231,11 +231,11 @@ export default function LuggagePage() {
                 <div className="mt-4 p-3 bg-blue-50 rounded-xl">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold">
-                      {scanResult.ownerName.charAt(0)}
+                      {(scanResult.ownerName || 'P').charAt(0)}
                     </div>
                     <div>
-                      <div className="font-semibold">{scanResult.ownerName.split(' ')[0]} {scanResult.ownerName.split(' ')[1]?.charAt(0) || ''}.</div>
-                      <div className="text-xs text-gray-500">{maskContact(scanResult.contactInfo)}</div>
+                      <div className="font-semibold">{(scanResult.ownerName || 'Passenger').split(' ')[0]} {(scanResult.ownerName || '').split(' ')[1]?.charAt(0) || ''}.</div>
+                      <div className="text-xs text-gray-500">{maskContact(scanResult.contactInfo || '')}</div>
                     </div>
                   </div>
                 </div>
@@ -264,13 +264,13 @@ export default function LuggagePage() {
           <div className="text-center space-y-4">
             <div className="bg-white p-4 inline-block rounded-xl border">
               <QRCodeSVG
-                value={JSON.stringify({ type: 'MAHSR-LUGGAGE', id: showQR.id, bag: showQR.name, owner: showQR.ownerName.split(' ')[0], qr: showQR.qrCode })}
+                value={JSON.stringify({ type: 'MAHSR-LUGGAGE', id: showQR.id, bag: showQR.name, owner: (showQR.ownerName || 'Passenger').split(' ')[0], qr: showQR.qrCode })}
                 size={200}
                 level="H"
               />
             </div>
             <p className="text-xs text-gray-500 font-mono">{showQR.qrCode}</p>
-            <p className="text-xs text-gray-400">Print this QR and attach to your {showQR.category.toLowerCase()}</p>
+            <p className="text-xs text-gray-400">Print this QR and attach to your {(showQR.category || 'luggage').toLowerCase()}</p>
             <button onClick={() => window.print()} className="btn-primary w-full flex items-center justify-center gap-2">
               <Download size={16} /> Download / Print QR Tag
             </button>
@@ -292,8 +292,8 @@ export default function LuggagePage() {
               <div className="flex justify-between"><span className="text-gray-500">Bag</span><span className="font-medium">{showRecovery.name}</span></div>
               <div className="flex justify-between"><span className="text-gray-500">Type</span><span>{showRecovery.category}</span></div>
               <div className="flex justify-between"><span className="text-gray-500">Color</span><span>{showRecovery.color}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Owner</span><span>{showRecovery.ownerName.split(' ')[0]} {showRecovery.ownerName.split(' ')[1]?.charAt(0) || ''}.</span></div>
-              <div className="flex justify-between"><span className="text-gray-500">Contact</span><span>{showRecovery.shareLimited ? maskContact(showRecovery.contactInfo) : showRecovery.contactInfo}</span></div>
+              <div className="flex justify-between"><span className="text-gray-500">Owner</span><span>{(showRecovery.ownerName || 'Passenger').split(' ')[0]} {(showRecovery.ownerName || '').split(' ')[1]?.charAt(0) || ''}.</span></div>
+              <div className="flex justify-between"><span className="text-gray-500">Contact</span><span>{showRecovery.shareLimited ? maskContact(showRecovery.contactInfo || '') : (showRecovery.contactInfo || '')}</span></div>
             </div>
             <p className="text-[10px] text-gray-400 text-center">🔒 Privacy-conscious: No full address or sensitive information exposed</p>
           </div>

@@ -104,7 +104,7 @@ export default function BookingPage() {
       pnr,
       train,
       passengers,
-      selectedClass,
+      selectedClass: selectedClass as Booking['selectedClass'],
       coach: selectedCoach,
       seats: selectedSeats.map(s => s.split('-')[1]),
       totalFare,
@@ -232,7 +232,7 @@ export default function BookingPage() {
               value={passengers[i]?.gender || 'Male'}
               onChange={e => {
                 const p = [...passengers]
-                p[i] = { ...p[i] || { name: '', age: 25, gender: 'Male', idType: 'Aadhaar', idNumber: '', seatPreference: 'window' }, gender: e.target.value }
+                p[i] = { ...p[i] || { name: '', age: 25, gender: 'Male', idType: 'Aadhaar', idNumber: '', seatPreference: 'window' }, gender: e.target.value as Passenger['gender'] }
                 setPassengers(p)
               }}
             >
@@ -247,7 +247,7 @@ export default function BookingPage() {
               value={passengers[i]?.idType || 'Aadhaar'}
               onChange={e => {
                 const p = [...passengers]
-                p[i] = { ...p[i] || { name: '', age: 25, gender: 'Male', idType: 'Aadhaar', idNumber: '', seatPreference: 'window' }, idType: e.target.value }
+                p[i] = { ...p[i] || { name: '', age: 25, gender: 'Male', idType: 'Aadhaar', idNumber: '', seatPreference: 'window' }, idType: e.target.value as Passenger['idType'] }
                 setPassengers(p)
               }}
             >
@@ -455,7 +455,7 @@ export default function BookingPage() {
           <div className="text-sm text-gray-600 mb-4">{searchParams.date}</div>
 
           <div className="flex justify-center mb-4">
-            <QRCodeSVG value={confirmedBooking.qrData} size={160} level="H" />
+            <QRCodeSVG value={confirmedBooking.qrData || ''} size={160} level="H" />
           </div>
 
           <div className="text-xs text-gray-400 mb-3">

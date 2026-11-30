@@ -3,7 +3,7 @@ import {
   useCallback,
   useContext,
   useState,
-  ReactNode,
+  type ReactNode,
 } from 'react';
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from 'lucide-react';
 

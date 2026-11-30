@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronLeft, Bell, Settings, Check, Train, AlertTriangle, Info, ArrowRightLeft, Accessibility, Utensils, Luggage } from 'lucide-react'
+import { ChevronLeft, Bell, Settings, Train, AlertTriangle, Info, ArrowRightLeft, Accessibility, Utensils, Luggage } from 'lucide-react'
 import { useAppStore } from '../store/useAppStore'
 import { useTranslation } from '../hooks/useTranslation'
 import type { Notification } from '../types'

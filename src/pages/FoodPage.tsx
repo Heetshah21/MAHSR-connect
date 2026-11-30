@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronLeft, Search, Star, Plus, Minus, ShoppingCart, X, Leaf, Check } from 'lucide-react'
+import { ChevronLeft, Search, Star, Plus, Minus, ShoppingCart, Leaf, Check } from 'lucide-react'
 import { foodItems, foodOutlets, foodCategories } from '../data/food'
 import { stations } from '../data/stations'
 import { useTranslation } from '../hooks/useTranslation'
 import { formatCurrency } from '../utils/helpers'
-import type { FoodItem } from '../types'
 
 export default function FoodPage() {
   const navigate = useNavigate()
@@ -15,14 +14,13 @@ export default function FoodPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedStation, setSelectedStation] = useState(stations[0].id)
   const [cart, setCart] = useState<Record<string, number>>({})
-  const [showCart, setShowCart] = useState(false)
   const [orderPlaced, setOrderPlaced] = useState(false)
 
   const filteredItems = foodItems.filter(item => {
     if (category === 'Jain' && !item.isJain) return false
     if (category === 'Veg' && !item.isVeg) return false
     if (category === 'Vegan' && !item.isVegan) return false
-    if (category === 'Quick Bites' && item.category !== 'Snacks' && item.category !== 'Beverages') return false
+    if (category === 'Quick Bites' && item.category !== 'Quick Bites' && item.category !== 'Beverages') return false
     if (category === 'Beverages' && item.category !== 'Beverages') return false
     if (searchQuery) {
       const q = searchQuery.toLowerCase()
@@ -47,7 +45,7 @@ export default function FoodPage() {
 
   const handleOrder = () => {
     setOrderPlaced(true)
-    setTimeout(() => { setOrderPlaced(false); setCart({}); setShowCart(false) }, 3000)
+    setTimeout(() => { setOrderPlaced(false); setCart({}); }, 3000)
   }
 
   return (
