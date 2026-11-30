@@ -13,7 +13,7 @@ const COLORS = ['Black', 'Blue', 'Red', 'Brown', 'Gray', 'Green', 'Other']
 export default function LuggagePage() {
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { luggageItems, addLuggageItem, removeLuggageItem } = useAppStore()
+  const { luggageItems, addLuggageItem, removeLuggageItem, userProfile } = useAppStore()
 
   const [activeTab, setActiveTab] = useState<'my' | 'register' | 'scan'>('my')
   const [showRecovery, setShowRecovery] = useState<LuggageItem | null>(null)
@@ -24,7 +24,7 @@ export default function LuggagePage() {
   // Registration form
   const [form, setForm] = useState({
     name: '', category: 'Suitcase', color: 'Black', description: '',
-    ownerName: 'Pratham Shah', contactMethod: 'Phone', contactInfo: '+91 9876543210', shareLimited: true,
+    ownerName: userProfile.name, contactMethod: 'Phone', contactInfo: userProfile.phone || '+91 9876543210', shareLimited: true,
   })
 
   const handleRegister = () => {
@@ -43,7 +43,7 @@ export default function LuggagePage() {
       registeredAt: new Date().toISOString(),
     }
     addLuggageItem(item)
-    setForm({ name: '', category: 'Suitcase', color: 'Black', description: '', ownerName: 'Pratham Shah', contactMethod: 'Phone', contactInfo: '+91 9876543210', shareLimited: true })
+    setForm({ name: '', category: 'Suitcase', color: 'Black', description: '', ownerName: userProfile.name, contactMethod: 'Phone', contactInfo: userProfile.phone || '+91 9876543210', shareLimited: true })
     setActiveTab('my')
   }
 

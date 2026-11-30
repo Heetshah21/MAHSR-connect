@@ -37,8 +37,24 @@ export default function ProfilePage() {
 
   const currentLang = supportedLanguages.find(l => l.code === language) || supportedLanguages[0]
 
+  const handleOpenEdit = () => {
+    setEditName(userProfile.name)
+    setEditEmail(userProfile.email)
+    setEditPhone(userProfile.phone)
+    setShowEditModal(true)
+  }
+
   const handleSaveProfile = () => {
-    setUserProfile({ name: editName, email: editEmail, phone: editPhone })
+    const trimmedName = editName.trim()
+    if (!trimmedName) {
+      showToast('Name cannot be empty', 'warning')
+      return
+    }
+    setUserProfile({
+      name: trimmedName,
+      email: editEmail.trim() || userProfile.email,
+      phone: editPhone.trim() || userProfile.phone,
+    })
     setShowEditModal(false)
     showToast('Profile updated successfully', 'success')
   }
@@ -50,7 +66,7 @@ export default function ProfilePage() {
         <div className="flex items-center justify-between mb-5">
           <h1 className="text-xl font-bold">{t('profile', 'profile')}</h1>
           <button
-            onClick={() => setShowEditModal(true)}
+            onClick={handleOpenEdit}
             className="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full font-medium transition-colors"
           >
             {t('profile', 'editProfile')}
@@ -59,7 +75,7 @@ export default function ProfilePage() {
 
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-full bg-white text-primary-600 flex items-center justify-center text-2xl font-bold shadow-md">
-            {userProfile.name.charAt(0)}
+            {userProfile.name.trim().charAt(0).toUpperCase() || 'P'}
           </div>
           <div>
             <h2 className="text-lg font-bold">{userProfile.name}</h2>

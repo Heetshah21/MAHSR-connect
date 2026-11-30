@@ -43,6 +43,10 @@ export default function HomePage() {
   const bookings = useAppStore((state) => state.bookings);
   const setActiveBooking = useAppStore((state) => state.setActiveBooking);
   const startJourney = useAppStore((state) => state.startJourney);
+  const userProfile = useAppStore((state) => state.userProfile);
+
+  const firstName = userProfile.name.trim().split(/\s+/)[0] || 'Traveler';
+  const userInitial = userProfile.name.trim().charAt(0).toUpperCase() || 'P';
 
   const [fromStation, setFromStation] = useState(searchParams.from || 'Mumbai (BKC)');
   const [toStation, setToStation] = useState(searchParams.to || 'Ahmedabad');
@@ -211,9 +215,19 @@ export default function HomePage() {
         </div>
 
         {/* Greeting & Subtitle */}
-        <div>
-          <h1 className="text-xl font-bold tracking-tight">Hello, Pratham 👋</h1>
-          <p className="text-xs text-blue-100 mt-1">{t('common', 'tagline')}</p>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/profile')}
+            aria-label="Open profile"
+            className="w-10 h-10 rounded-full bg-white text-primary-600 font-bold text-base flex items-center justify-center shadow-sm shrink-0 hover:scale-105 transition-transform"
+          >
+            {userInitial}
+          </button>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight">Hello, {firstName} 👋</h1>
+            <p className="text-xs text-blue-100 mt-0.5">{t('common', 'tagline')}</p>
+          </div>
         </div>
       </header>
 

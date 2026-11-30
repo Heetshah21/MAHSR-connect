@@ -16,13 +16,18 @@ import SeatExchangePage from './pages/SeatExchangePage'
 import NotificationsPage from './pages/NotificationsPage'
 import ProfilePage from './pages/ProfilePage'
 import { useAppStore } from './store/useAppStore'
+import OnboardingFlow from './components/onboarding/OnboardingFlow'
 
 function AppContent() {
   const location = useLocation()
   const fontSize = useAppStore(s => s.fontSize)
   const highContrast = useAppStore(s => s.highContrast)
+  const hasCompletedOnboarding = useAppStore(s => s.hasCompletedOnboarding)
+  const setOnboardingCompleted = useAppStore(s => s.setOnboardingCompleted)
 
-  const showBottomNav = ['/', '/journey', '/explore', '/assistant', '/profile'].includes(location.pathname)
+  const showBottomNav =
+    hasCompletedOnboarding &&
+    ['/', '/journey', '/explore', '/assistant', '/profile'].includes(location.pathname)
 
   const fontClass = fontSize === 'large' ? 'text-lg' : fontSize === 'xlarge' ? 'text-xl' : ''
   const contrastClass = highContrast ? 'contrast-125 font-medium' : ''
@@ -30,25 +35,31 @@ function AppContent() {
   return (
     <div className={`${fontClass} ${contrastClass}`}>
       <MobileFrame>
-        <div className={showBottomNav ? 'pb-20' : ''}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/search" element={<SearchResultsPage />} />
-            <Route path="/booking" element={<BookingPage />} />
-            <Route path="/journey" element={<JourneyPage />} />
-            <Route path="/ticket/:id" element={<TicketDetailPage />} />
-            <Route path="/station-map" element={<StationMapPage />} />
-            <Route path="/assistant" element={<AssistantPage />} />
-            <Route path="/explore" element={<ExplorePage />} />
-            <Route path="/food" element={<FoodPage />} />
-            <Route path="/luggage" element={<LuggagePage />} />
-            <Route path="/accessibility" element={<AccessibilityPage />} />
-            <Route path="/seat-exchange" element={<SeatExchangePage />} />
-            <Route path="/notifications" element={<NotificationsPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-          </Routes>
-        </div>
-        {showBottomNav && <BottomNav />}
+        {!hasCompletedOnboarding ? (
+          <OnboardingFlow onComplete={() => setOnboardingCompleted(true)} />
+        ) : (
+          <>
+            <div className={showBottomNav ? 'pb-20' : ''}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/search" element={<SearchResultsPage />} />
+                <Route path="/booking" element={<BookingPage />} />
+                <Route path="/journey" element={<JourneyPage />} />
+                <Route path="/ticket/:id" element={<TicketDetailPage />} />
+                <Route path="/station-map" element={<StationMapPage />} />
+                <Route path="/assistant" element={<AssistantPage />} />
+                <Route path="/explore" element={<ExplorePage />} />
+                <Route path="/food" element={<FoodPage />} />
+                <Route path="/luggage" element={<LuggagePage />} />
+                <Route path="/accessibility" element={<AccessibilityPage />} />
+                <Route path="/seat-exchange" element={<SeatExchangePage />} />
+                <Route path="/notifications" element={<NotificationsPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+              </Routes>
+            </div>
+            {showBottomNav && <BottomNav />}
+          </>
+        )}
       </MobileFrame>
     </div>
   )

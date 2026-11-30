@@ -39,6 +39,7 @@ interface AppState {
   selectedSeats: string[];
   passengerDetails: Passenger[];
   userProfile: UserProfile;
+  hasCompletedOnboarding: boolean;
   fontSize: 'normal' | 'large' | 'xlarge';
   highContrast: boolean;
 
@@ -64,6 +65,7 @@ interface AppState {
   setSelectedSeats: (seats: string[]) => void;
   setPassengerDetails: (details: Passenger[]) => void;
   setUserProfile: (profile: Partial<UserProfile>) => void;
+  setOnboardingCompleted: (completed: boolean) => void;
   setFontSize: (size: 'normal' | 'large' | 'xlarge') => void;
   setHighContrast: (hc: boolean) => void;
   clearSearch: () => void;
@@ -88,8 +90,8 @@ const initialBooking: Booking = {
   passengers: [
     {
       id: 'pax-seed-1',
-      name: 'Aarav Sharma',
-      age: 29,
+      name: 'Pratham Shah',
+      age: 25,
       gender: 'Male',
       seat: 'E1-12A',
       idType: 'Aadhaar',
@@ -155,11 +157,14 @@ const defaultSearchParams: SearchParams = {
 };
 
 const initialUserProfile: UserProfile = {
-  name: 'Aarav Sharma',
-  email: 'aarav.sharma@example.com',
+  name: 'Pratham Shah',
+  email: 'pratham.shah@example.com',
   phone: '+91 98765 43210',
+  memberId: 'MHSR-2026-0412',
+  journeysCount: 3,
+  points: 1250,
   preferredClass: 'Executive',
-  loyaltyPoints: 2450,
+  loyaltyPoints: 1250,
   tier: 'Gold',
   emergencyContact: '+91 98765 01234',
   accessibilityNeeds: [],
@@ -184,6 +189,7 @@ export const useAppStore = create<AppState>()(
       selectedSeats: [],
       passengerDetails: [],
       userProfile: initialUserProfile,
+      hasCompletedOnboarding: false,
       fontSize: 'normal',
       highContrast: false,
 
@@ -305,9 +311,29 @@ export const useAppStore = create<AppState>()(
       setPassengerDetails: (details) => set({ passengerDetails: details }),
 
       setUserProfile: (profile) =>
-        set((state) => ({
-          userProfile: { ...state.userProfile, ...profile },
-        })),
+        set((state) => {
+          const prevName = state.userProfile.name;
+          const nextName = profile.name ?? prevName;
+          const updateBookingPassenger = (booking: Booking): Booking => ({
+            ...booking,
+            passengers: booking.passengers.map((p, idx) =>
+              idx === 0 && p.name === prevName ? { ...p, name: nextName } : p
+            ),
+          });
+          return {
+            userProfile: { ...state.userProfile, ...profile },
+            bookings:
+              nextName !== prevName
+                ? state.bookings.map(updateBookingPassenger)
+                : state.bookings,
+            activeBooking:
+              nextName !== prevName && state.activeBooking
+                ? updateBookingPassenger(state.activeBooking)
+                : state.activeBooking,
+          };
+        }),
+
+      setOnboardingCompleted: (completed) => set({ hasCompletedOnboarding: completed }),
 
       setFontSize: (size) => set({ fontSize: size }),
 
@@ -324,6 +350,37 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'mahsr-connect-storage',
+      version: 2,
+      migrate: (persistedState: unknown, version: number) => {
+        const state = (persistedState ?? {}) as Partial<AppState>;
+        if (version < 2) {
+          const isOldSeedName = state.userProfile?.name === 'Aarav Sharma';
+          return {
+            ...state,
+            hasCompletedOnboarding: false,
+            userProfile: {
+              ...initialUserProfile,
+              ...(state.userProfile ?? {}),
+              name: isOldSeedName ? initialUserProfile.name : (state.userProfile?.name || initialUserProfile.name),
+              email: isOldSeedName ? initialUserProfile.email : (state.userProfile?.email || initialUserProfile.email),
+              memberId: state.userProfile?.memberId || initialUserProfile.memberId,
+              journeysCount: state.userProfile?.journeysCount ?? initialUserProfile.journeysCount,
+              points: state.userProfile?.points ?? initialUserProfile.points,
+            },
+            bookings: Array.isArray(state.bookings)
+              ? state.bookings.map((b) => ({
+                  ...b,
+                  passengers: Array.isArray(b.passengers)
+                    ? b.passengers.map((p) =>
+                        p.name === 'Aarav Sharma' ? { ...p, name: initialUserProfile.name } : p
+                      )
+                    : b.passengers,
+                }))
+              : [initialBooking],
+          };
+        }
+        return state;
+      },
     }
   )
 );

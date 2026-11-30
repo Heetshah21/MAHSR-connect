@@ -33,35 +33,38 @@ import { formatDate, formatTime } from '../utils/helpers';
 
 type JourneyTab = 'upcoming' | 'completed';
 
-const DEMO_BOOKING: Booking = {
-  id: 'MHSR-DEMO-1',
-  pnr: 'PNR90817263',
-  trainId: trains[0]?.id ?? 'mahsr-101',
-  trainNumber: trains[0]?.number ?? 'MAHSR 101',
-  trainName: trains[0]?.name ?? 'Sabarmati Express Bullet',
-  from: 'Mumbai (BKC)',
-  to: 'Ahmedabad',
-  date: '2026-12-05',
-  departureTime: trains[0]?.departureTime ?? '06:00',
-  arrivalTime: trains[0]?.arrivalTime ?? '07:58',
-  travelClass: 'Business Class',
-  coach: 'E1',
-  seats: ['E1-12A'],
-  passengers: [
-    {
-      id: 'pax-demo-1',
-      name: 'Aarav Sharma',
-      age: 29,
-      gender: 'Male',
-      seat: 'E1-12A',
-      idType: 'Aadhaar',
-      idNumber: 'XXXX-XXXX-4821',
-    },
-  ],
-  totalFare: 5200,
-  status: 'confirmed',
-  bookedAt: new Date().toISOString(),
-};
+function getDemoBooking(): Booking {
+  const profileName = useAppStore.getState().userProfile.name;
+  return {
+    id: 'MHSR-DEMO-1',
+    pnr: 'PNR90817263',
+    trainId: trains[0]?.id ?? 'mahsr-101',
+    trainNumber: trains[0]?.number ?? 'MAHSR 101',
+    trainName: trains[0]?.name ?? 'Sabarmati Express Bullet',
+    from: 'Mumbai (BKC)',
+    to: 'Ahmedabad',
+    date: '2026-12-05',
+    departureTime: trains[0]?.departureTime ?? '06:00',
+    arrivalTime: trains[0]?.arrivalTime ?? '07:58',
+    travelClass: 'Business Class',
+    coach: 'E1',
+    seats: ['E1-12A'],
+    passengers: [
+      {
+        id: 'pax-demo-1',
+        name: profileName,
+        age: 29,
+        gender: 'Male',
+        seat: 'E1-12A',
+        idType: 'Aadhaar',
+        idNumber: 'XXXX-XXXX-4821',
+      },
+    ],
+    totalFare: 5200,
+    status: 'confirmed',
+    bookedAt: new Date().toISOString(),
+  };
+}
 
 function resolveStationName(stationKey: string): string {
   const found = stations.find(
@@ -112,7 +115,7 @@ export default function JourneyPage() {
   };
 
   const handleDemoJourney = (booking?: Booking) => {
-    const target = booking ?? activeBooking ?? bookings[0] ?? DEMO_BOOKING;
+    const target = booking ?? activeBooking ?? bookings[0] ?? getDemoBooking();
     startJourney(target);
     showToast('Demo Live Journey started', 'info');
   };
@@ -123,7 +126,7 @@ export default function JourneyPage() {
   };
 
   if (journeyActive && journeyStatus) {
-    const currentBooking = activeBooking ?? bookings[0] ?? DEMO_BOOKING;
+    const currentBooking = activeBooking ?? bookings[0] ?? getDemoBooking();
     const matchedTrain =
       trains.find(
         (t) =>

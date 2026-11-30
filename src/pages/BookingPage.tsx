@@ -43,11 +43,12 @@ export default function BookingPage() {
     selectedTrain, selectedClass, setSelectedClass,
     selectedSeats, setSelectedSeats,
     searchParams, addBooking, addNotification, setActiveBooking,
+    userProfile,
   } = useAppStore()
 
   const [step, setStep] = useState(0)
   const [passengers, setPassengers] = useState<Passenger[]>([{
-    name: 'Pratham Shah', age: 25, gender: 'Male', idType: 'Aadhaar', idNumber: '9876-5432-1012', seatPreference: 'window'
+    name: userProfile.name, age: 25, gender: 'Male', idType: 'Aadhaar', idNumber: '9876-5432-1012', seatPreference: 'window'
   }])
   const [selectedCoach, setSelectedCoach] = useState('A1')
   const [coachSeats, setCoachSeats] = useState<Record<string, Seat[]>>({})
